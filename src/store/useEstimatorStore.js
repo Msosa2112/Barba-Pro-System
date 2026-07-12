@@ -71,7 +71,8 @@ export const useEstimatorStore = create((set, get) => ({
     // Find the right price from the catalog
     // e.g. look for "5in K-Style Gutter" or fallback to a default if not found
     const searchString = `${gutterConfig.size}in ${gutterConfig.profile === 'k-style' ? 'k-style' : 'half-round'} gutter`;
-    const catalogItem = prices.find(p => p.item_name?.toLowerCase().includes(searchString.toLowerCase())) 
+    const searchStringLower = searchString.toLowerCase();
+    const catalogItem = prices.find(p => p.item_name?.toLowerCase().includes(searchStringLower))
                      || prices.find(p => p.category === 'Gutters' && p.item_name?.toLowerCase().includes('gutter'));
 
     const unitPrice = catalogItem?.unit_price || 12.50; // Fallback to 12.50 if not found in db
