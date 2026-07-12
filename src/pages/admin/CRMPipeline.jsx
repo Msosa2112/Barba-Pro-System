@@ -10,6 +10,10 @@ const PIPELINE_STAGES = [
   { id:'closed_won', label:'Ganado', color:'#10b981' },
   { id:'closed_lost', label:'Perdido', color:'#ef4444' },
 ];
+const PIPELINE_STAGES_MAP = PIPELINE_STAGES.reduce((acc, stage) => {
+  acc[stage.id] = stage;
+  return acc;
+}, {});
 const SOURCES = ['web','facebook','phone','referral','walk_in','other'];
 const SOURCE_LABELS = { web:'Web', facebook:'Facebook', phone:'Teléfono', referral:'Referido', walk_in:'Puerta', other:'Otro' };
 
@@ -186,7 +190,7 @@ export default function CRMPipeline() {
                   <td>{c.phone||'—'}</td>
                   <td>{c.address?`${c.address}${c.city?`, ${c.city}`:''}` :'—'}</td>
                   <td><span className="source-badge">{SOURCE_LABELS[c.source]||'—'}</span></td>
-                  <td><span className="stage-badge" style={{background:PIPELINE_STAGES.find(s=>s.id===c.pipeline_status)?.color}}>{PIPELINE_STAGES.find(s=>s.id===c.pipeline_status)?.label}</span></td>
+                  <td><span className="stage-badge" style={{background:PIPELINE_STAGES_MAP[c.pipeline_status]?.color}}>{PIPELINE_STAGES_MAP[c.pipeline_status]?.label}</span></td>
                   <td>{c.assigned_profile?.full_name||'—'}</td>
                   <td>{new Date(c.created_at).toLocaleDateString('es')}</td>
                 </tr>
