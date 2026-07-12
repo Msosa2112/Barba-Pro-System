@@ -96,39 +96,6 @@ export default function LoginPage({ onAuth }) {
           </button>
         </form>
 
-        {/* Quick Access — DEV ONLY */}
-        <div className="quick-access">
-          <p className="quick-access-label">Acceso Rápido</p>
-          <div className="quick-access-buttons">
-            {[
-              { label: '🔑 Admin', email: 'admin@barba.com', pw: 'Admin123!' },
-              { label: '👷 Vendedor', email: 'vendedor@barba.com', pw: 'barba2026!' },
-              { label: '🏗️ Supervisor', email: 'supervisor@barba.com', pw: 'barba2026!' },
-              { label: '🏢 Oficina', email: 'oficina@barba.com', pw: 'barba2026!' },
-            ].map((u) => (
-              <button
-                key={u.email}
-                type="button"
-                className="quick-access-btn"
-                disabled={loading}
-                onClick={async () => {
-                  setEmail(u.email);
-                  setPassword(u.pw);
-                  setError('');
-                  setLoading(true);
-                  try {
-                    const result = await onAuth(u.email, u.pw);
-                    if (result?.error) setError(result.error.message || 'Error');
-                  } catch { setError('Error de conexión'); }
-                  finally { setLoading(false); }
-                }}
-              >
-                {u.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <p className="login-footer">
           Barba Construction © {new Date().getFullYear()}
         </p>
