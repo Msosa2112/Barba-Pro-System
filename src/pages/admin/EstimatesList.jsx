@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Plus, Search, Loader2, Send, CheckCircle, XCircle, Trash2 } from 'lucide-react';
 import { formatCurrency, formatDate } from '../../lib/utils';
@@ -54,6 +54,13 @@ export default function EstimatesList() {
     fetchEstimates();
   }
 
+  const statusCounts = useMemo(() => {
+    return estimates.reduce((acc, e) => {
+      acc[e.status] = (acc[e.status] || 0) + 1;
+      return acc;
+    }, { all: estimates.length });
+  }, [estimates]);
+
   const filtered = estimates.filter(e => {
     if(filterStatus!=='all' && e.status!==filterStatus) return false;
     if(!search) return true;
@@ -75,7 +82,7 @@ export default function EstimatesList() {
       <div className="estimate-tabs">
         {[{id:'all',label:'Todos'},...Object.entries(STATUS_MAP).map(([id,v])=>({id,label:v.label}))].map(tab => (
           <button key={tab.id} className={`estimate-tab ${filterStatus===tab.id?'active':''}`} onClick={() => setFilterStatus(tab.id)}>
-            {tab.label}<span className="tab-count">{tab.id==='all'?estimates.length:estimates.filter(e=>e.status===tab.id).length}</span>
+            {tab.label}<span className="tab-count">{statusCounts[tab.id] || 0}</span>
           </button>
         ))}
       </div>
