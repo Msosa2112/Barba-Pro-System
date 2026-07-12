@@ -137,6 +137,13 @@ export default function CRMPipeline() {
     return `${c.first_name} ${c.last_name}`.toLowerCase().includes(s) || c.phone?.toLowerCase().includes(s) || c.address?.toLowerCase().includes(s);
   });
 
+  const kanbanGrouped = viewMode === 'kanban' ? filtered.reduce((acc, lead) => {
+    const status = lead.pipeline_status;
+    if (!acc[status]) acc[status] = [];
+    acc[status].push(lead);
+    return acc;
+  }, {}) : {};
+
   const handleSave = () => { setShowForm(false); setEditLead(null); fetchData(); };
   const handleEdit = (c) => { setEditLead(c); setShowForm(true); };
 
@@ -159,7 +166,7 @@ export default function CRMPipeline() {
       {viewMode==='kanban' ? (
         <div className="crm-kanban">
           {PIPELINE_STAGES.map(stage => {
-            const stageLeads = filtered.filter(c => c.pipeline_status===stage.id);
+            const stageLeads = kanbanGrouped[stage.id] || [];
             return (
               <div key={stage.id} className="kanban-column" onDragOver={e => e.preventDefault()} onDrop={e => handleDrop(e,stage.id)}>
                 <div className="kanban-column-header">
