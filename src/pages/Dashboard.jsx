@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { MoreVertical, Phone, Calendar, ArrowRight, CheckCircle2 } from 'lucide-react';
 import './Dashboard.css';
 
@@ -29,6 +29,16 @@ export default function Dashboard() {
     }
   };
 
+  const groupedDeals = useMemo(() => {
+    return deals.reduce((acc, deal) => {
+      if (!acc[deal.status]) {
+        acc[deal.status] = [];
+      }
+      acc[deal.status].push(deal);
+      return acc;
+    }, {});
+  }, [deals]);
+
   return (
     <div className="dashboard-container p-6">
       <div className="dashboard-header flex justify-between items-center mb-6">
@@ -40,17 +50,19 @@ export default function Dashboard() {
       </div>
 
       <div className="kanban-board">
-        {COLUMNS.map(column => (
+        {COLUMNS.map(column => {
+          const columnDeals = groupedDeals[column.id] || [];
+          return (
           <div key={column.id} className="kanban-column">
             <div className="kanban-column-header" style={{ borderTopColor: column.color }}>
               <h3 className="font-semibold">{column.title}</h3>
               <span className="kanban-badge">
-                {deals.filter(d => d.status === column.id).length}
+                {columnDeals.length}
               </span>
             </div>
             
             <div className="kanban-cards">
-              {deals.filter(d => d.status === column.id).map(deal => (
+              {columnDeals.map(deal => (
                 <div key={deal.id} className="kanban-card">
                   <div className="flex justify-between items-center mb-2">
                     <span className="card-badge">{deal.type}</span>
@@ -79,7 +91,8 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-        ))}
+        );
+        })}
       </div>
     </div>
   );
