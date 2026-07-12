@@ -79,7 +79,7 @@ export const useEstimatorStore = create((set, get) => ({
     const newItem = {
       id: Date.now(),
       name: `Gutter Run (${gutterConfig.size}" ${gutterConfig.profile === 'k-style' ? 'K-Style' : 'Half-Round'})`,
-      details: `${lf} LF @ $${unitPrice.toFixed(2)}/ft`,
+      details: `${lf} LF @ ${unitPrice.toFixed(2)}/ft`,
       price: lf * unitPrice
     };
 
