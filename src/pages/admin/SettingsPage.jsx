@@ -113,7 +113,7 @@ export default function SettingsPage() {
           </div>
           <div className="setting-item">
             <label>Financiamiento</label>
-            <a href="https://www.servifinancial.com" target="_blank" rel="noopener" className="btn-secondary" style={{display:'inline-flex',alignItems:'center',gap:8}}>
+            <a href="https://www.servifinancial.com" target="_blank" rel="noopener noreferrer" className="btn-secondary" style={{display:'inline-flex',alignItems:'center',gap:8}}>
               Servi Financial ↗
             </a>
           </div>
