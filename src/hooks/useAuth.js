@@ -72,28 +72,39 @@ export function useAuth() {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, s) => {
+      async (event, s) => {
         if (!mounted) return;
-        setSession(s);
 
-        if (s?.user) {
-          const p = await fetchProfile(s.user.id);
-          if (!mounted) return;
+        // Prevent re-fetching profile on simple token refreshes or if we already have the profile
+        if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+          setSession(s);
+          if (s?.user) {
+            const p = await fetchProfile(s.user.id);
+            if (!mounted) return;
 
-          if (p) {
-            setProfile(p);
+            if (p) {
+              setProfile(p);
+            } else {
+              const meta = s.user.user_metadata || {};
+              setProfile({
+                id: s.user.id,
+                full_name: meta.full_name || s.user.email,
+                role: meta.role || 'salesperson',
+                is_active: true,
+              });
+            }
           } else {
-            const meta = s.user.user_metadata || {};
-            setProfile({
-              id: s.user.id,
-              full_name: meta.full_name || s.user.email,
-              role: meta.role || 'salesperson',
-              is_active: true,
-            });
+            setProfile(null);
           }
-        } else {
+        } else if (event === 'SIGNED_OUT') {
+          setSession(null);
           setProfile(null);
+        } else {
+          // For events like TOKEN_REFRESHED, just update the session object
+          // without triggering a full re-fetch of the profile from the database
+          setSession(s);
         }
+
         setLoading(false);
       }
     );

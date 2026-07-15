@@ -18,12 +18,19 @@ export default function SupervisorProjects() {
 
   async function fetchProjects() {
     setLoading(true);
-    const { data:{ user } } = await supabase.auth.getUser();
-    const { data } = await supabase.from('projects')
-      .select('*, contact:leads!projects_contact_id_fkey(first_name,last_name,phone)')
-      .eq('supervisor_id', user.id).order('created_at', {ascending:false});
-    setProjects(data || []);
-    setLoading(false);
+    try {
+      const { data:{ user } } = await supabase.auth.getUser();
+      const { data } = await supabase.from('projects')
+        .select('*, contact:leads!projects_contact_id_fkey(first_name,last_name,phone)')
+        .eq('supervisor_id', user.id)
+        .order('created_at', {ascending:false})
+        .limit(100);
+      setProjects(data || []);
+    } catch (err) {
+      console.error('Error fetching projects:', err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   if(loading) return <div className="page-loading"><Loader2 size={32} className="spin"/><p>Cargando proyectos...</p></div>;

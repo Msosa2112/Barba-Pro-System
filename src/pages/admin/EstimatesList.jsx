@@ -20,11 +20,17 @@ export default function EstimatesList() {
 
   async function fetchEstimates() {
     setLoading(true);
-    const { data } = await supabase.from('estimates')
-      .select('*, contact:contacts!estimates_contact_id_fkey(first_name,last_name,phone,address), creator:profiles!estimates_created_by_fkey(full_name)')
-      .order('created_at',{ascending:false});
-    setEstimates(data||[]);
-    setLoading(false);
+    try {
+      const { data } = await supabase.from('estimates')
+        .select('*, contact:contacts!estimates_contact_id_fkey(first_name,last_name,phone,address), creator:profiles!estimates_created_by_fkey(full_name)')
+        .order('created_at',{ascending:false})
+        .limit(100);
+      setEstimates(data||[]);
+    } catch (err) {
+      console.error('Error fetching estimates:', err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function updateStatus(id, status) {
