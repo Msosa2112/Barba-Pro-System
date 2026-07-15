@@ -114,13 +114,18 @@ export default function CRMPipeline() {
 
   async function fetchData() {
     setLoading(true);
-    const [cRes, pRes] = await Promise.all([
-      supabase.from('contacts').select('*, assigned_profile:profiles!contacts_assigned_to_fkey(full_name)').order('created_at',{ascending:false}),
-      supabase.from('profiles').select('id,full_name,role').in('role',['salesperson','admin']),
-    ]);
-    setContacts(cRes.data||[]);
-    setSalespeople(pRes.data||[]);
-    setLoading(false);
+    try {
+      const [cRes, pRes] = await Promise.all([
+        supabase.from('contacts').select('*, assigned_profile:profiles!contacts_assigned_to_fkey(full_name)').order('created_at',{ascending:false}).limit(150),
+        supabase.from('profiles').select('id,full_name,role').in('role',['salesperson','admin']),
+      ]);
+      setContacts(cRes.data||[]);
+      setSalespeople(pRes.data||[]);
+    } catch (err) {
+      console.error('Error fetching pipeline data:', err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleDrop(e, newStatus) {

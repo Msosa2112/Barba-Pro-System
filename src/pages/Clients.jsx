@@ -9,12 +9,18 @@ export default function Clients() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase
-        .from('contacts')
-        .select('*')
-        .order('created_at', { ascending: false });
-      setClients(data || []);
-      setLoading(false);
+      try {
+        const { data } = await supabase
+          .from('contacts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        setClients(data || []);
+      } catch (err) {
+        console.error('Error loading clients:', err);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, []);

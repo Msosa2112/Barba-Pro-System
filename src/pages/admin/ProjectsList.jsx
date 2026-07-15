@@ -21,12 +21,18 @@ export default function ProjectsList() {
 
   async function fetchProjects() {
     setLoading(true);
-    const { data } = await supabase
-      .from('projects')
-      .select('*, contact:contacts!projects_contact_id_fkey(first_name, last_name, phone), supervisor:profiles!projects_supervisor_id_fkey(full_name)')
-      .order('created_at', { ascending: false });
-    setProjects(data || []);
-    setLoading(false);
+    try {
+      const { data } = await supabase
+        .from('projects')
+        .select('*, contact:contacts!projects_contact_id_fkey(first_name, last_name, phone), supervisor:profiles!projects_supervisor_id_fkey(full_name)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      setProjects(data || []);
+    } catch (err) {
+      console.error('Error fetching projects:', err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   const filtered = projects.filter(p => {
